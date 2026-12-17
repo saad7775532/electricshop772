@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shop admin</title><link rel="stylesheet" href="style.css">
+<main><h1>Shop admin</h1><p id="msg"></p>
+<form id="login"><input name="email" type="email" placeholder="Email" required> <input name="password" type="password" placeholder="Password" required> <button class="btn">Sign in</button></form>
+<div id="panel" hidden><form id="f" class="glass grid"><input name="code" placeholder="Item code" required><input name="name" placeholder="Name" required><input name="category" list="cl" placeholder="Category (pick or type new)" required><datalist id="cl"></datalist><input name="price" type="number" min="0" placeholder="Price (PKR)" required><input name="stock" type="number" min="0" placeholder="Stock" required><input name="description" placeholder="Description"><input name="specs" placeholder="Specifications"><label>Image <input name="file" type="file" accept="image/*"></label><label><input type="checkbox" name="featured"> Featured</label><label><input type="checkbox" name="is_new"> New</label><label><input type="checkbox" name="bestseller"> Best seller</label><button class="btn">Save product</button><button type="reset" class="btn alt">Clear</button></form><h2>Products</h2><div id="rows"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),say=t=>$("#msg").textContent=t;
+if(!SHOP.supabaseUrl){say("Add your Supabase URL and key to config.js first. See README.");$("#login").hidden=true}else{
+const db=supabase.createClient(SHOP.supabaseUrl,SHOP.supabaseKey),f=$("#f");let all=[],id=null;
+async function load(){const{data,error}=await db.from("products").select("*").order("code");if(error)return say(error.message);all=data;
+$("#cl").replaceChildren(...[...new Set([...CATS,...data.map(p=>p.category)])].map(c=>new Option(c)));
+$("#rows").replaceChildren(...data.map(p=>{const d=document.createElement("p");d.textContent=`${p.code} | ${p.name} | PKR ${p.price} | stock ${p.stock} `;
+for(const[t,fn]of[["Edit",()=>{f.reset();id=p.id;for(const e of f.elements)if(e.name&&e.name!=="file"){if(e.type==="checkbox")e.checked=p[e.name];else e.value=p[e.name]}f.scrollIntoView()}],["Delete",async()=>{if(!confirm("Delete "+p.name+"?"))return;const{error}=await db.from("products").delete().eq("id",p.id);say(error?error.message:"Deleted");load()}]]){const b=document.createElement("button");b.className="btn alt";b.textContent=t;b.onclick=fn;d.append(b)}return d}))}
+function show(){$("#login").hidden=true;$("#panel").hidden=false;load()}
+$("#login").onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));error?say(error.message):show()};
+f.onreset=()=>id=null;
+f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f),o=Object.fromEntries(d),file=d.get("file");delete o.file;
+o.price=+o.price;o.stock=+o.stock;for(const k of["featured","is_new","bestseller"])o[k]=d.has(k);
+if(file.size){const path=crypto.randomUUID()+"."+file.name.split(".").pop();const{error}=await db.storage.from("products").upload(path,file);if(error)return say(error.message);o.image=db.storage.from("products").getPublicUrl(path).data.publicUrl}
+const{data,error}=await(id?db.from("products").update(o).eq("id",id):db.from("products").insert(o)).select();
+if(error||!data.length)return say(error?error.message:"Not saved: this account is not an admin.");say("Saved");f.reset();load()};
+db.auth.getSession().then(({data})=>data.session&&show())}
+</script>

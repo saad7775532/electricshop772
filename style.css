@@ -1,0 +1,23 @@
+:root{--bg:#050b1c;--blue:#1677ff;--cyan:#22f3ff;--silver:#b8c4d9}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 Manrope,sans-serif;color:#fff;background:var(--bg) linear-gradient(#22f3ff0d 1px,transparent 1px) 0 0/48px 48px}
+h1,h2,h3,#brand{font-family:'Chakra Petch',sans-serif;line-height:1.15}h1{font-size:clamp(2.2rem,6vw,4.5rem)}h2{margin:40px 0 16px}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 5%;background:#050b1cdd;backdrop-filter:blur(12px);border-bottom:1px solid #22f3ff44}
+#brand{font-size:1.4rem}nav{display:flex;flex-wrap:wrap;gap:16px;color:var(--silver)}
+main{padding:24px 5%;min-height:75vh}footer{padding:30px 5%;color:var(--silver)}
+.hero{position:relative;min-height:78vh;display:flex;align-items:end}.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero div{position:relative;max-width:620px;pointer-events:none}.hero .btn{pointer-events:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card,.glass{background:#ffffff0d;border:1px solid #b8c4d933;border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
+.card{transition:.3s}.card:hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 0 28px #22f3ff44}
+.pic{height:160px;display:grid;place-items:center;font-size:4.5rem;border-radius:10px;background:radial-gradient(#1677ff66,transparent 70%)}
+.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.btn{display:inline-block;margin:8px 8px 0 0;padding:10px 18px;border:1px solid var(--cyan);border-radius:8px;background:var(--blue);color:#fff;font:600 .95rem Manrope;cursor:pointer}
+.alt{background:transparent}
+input,select,textarea{padding:10px;border-radius:8px;border:1px solid #b8c4d955;background:#0b1530;color:#fff;font:inherit;max-width:100%}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px}
+.stage{perspective:800px}.stage .pic{height:380px;font-size:10rem;border:1px solid #22f3ff55;animation:spin 8s ease-in-out infinite alternate}
+@keyframes spin{from{transform:rotateY(-28deg)}to{transform:rotateY(28deg)}}
+iframe{width:100%;height:300px;border:0;border-radius:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
